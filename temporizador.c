@@ -2,16 +2,20 @@
 #include <stdlib.h>
 #include <signal.h>
 
-// Declaración adelantada para que Windows reconozca la función en la macro
 void manejador_alarma(int num_senal);
 
 #ifdef _WIN32
     #include <windows.h>
     #define SIGALRM SIGABRT
-    #define alarm(seg) Sleep((seg) * 1000)
+    static int _win_segundos = 0;
+    #define alarm(seg) (_win_segundos = (seg))
     #define pause() do { \
+        if (_win_segundos > 0) { \
+        Sleep(_win_segundos * 1000); \
+        _win_segundos = 0; \
         signal(SIGALRM, manejador_alarma); \
         raise(SIGALRM); \
+}\
     } while(0)
 #else
     #include <unistd.h>
